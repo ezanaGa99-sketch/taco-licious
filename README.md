@@ -44,7 +44,8 @@ Built as Capstone 2 for the Year Up Java Developer program using Object-Oriented
 
 ## Class Diagram
 
-<img width="100%" alt="class-diagram" src="https://github.com/user-attachments/assets/6bc9a647-0cce-452d-af7b-34b69f378194" />
+<img width="100%" alt="class-diagram" src="https://github.com/user-attachments/assets/33567959-a41c-4842-ad27-9a35fe797529" />
+
 
 ### OOP Concepts Used
 
