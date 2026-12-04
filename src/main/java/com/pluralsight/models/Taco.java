@@ -19,8 +19,17 @@ public class Taco implements OrderItem {
         toppings.add(topping);
     }
 
+    // removes the topping at this spot in the list (0 = first)
+    public Topping removeTopping(int index) {
+        return toppings.remove(index);
+    }
+
     public void setCovered(boolean covered) {
         this.covered = covered;
+    }
+
+    public boolean isCovered() {
+        return covered;
     }
 
     public String getSize() {
