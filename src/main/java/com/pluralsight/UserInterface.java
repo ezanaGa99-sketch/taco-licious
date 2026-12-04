@@ -8,6 +8,14 @@ public class UserInterface {
     private Scanner scanner = new Scanner(System.in);
     private Order order;
 
+    // menu lists, written once and reused
+    private static final String[] MEATS = {"carne asada", "al pastor", "carnitas", "pollo", "chorizo", "pescado"};
+    private static final String[] CHEESES = {"queso fresco", "oaxaca", "cotija", "cheddar"};
+    private static final String[] TOPPINGS = {"lettuce", "cilantro", "onions", "tomatoes", "jalapenos",
+            "radishes", "pico de gallo", "guacamole", "corn"};
+    private static final String[] SAUCES = {"salsa verde", "salsa roja", "chipotle", "habanero", "extra hot"};
+    private static final String[] SIDES = {"lime wedges", "crema"};
+
     // ===== HOME SCREEN =====
     public void display() {
         boolean running = true;
@@ -45,6 +53,7 @@ public class UserInterface {
             System.out.println("2) Add Drink");
             System.out.println("3) Add Chips & Salsa");
             System.out.println("4) Checkout");
+            System.out.println("5) Add Signature Taco");
             System.out.println("0) Cancel Order");
 
             int choice = askInt("Choose an option: ");
@@ -63,6 +72,9 @@ public class UserInterface {
                     if (checkout()) {
                         ordering = false;
                     }
+                    break;
+                case 5:
+                    addSignatureTaco();
                     break;
                 case 0:
                     order = null;
@@ -97,28 +109,109 @@ public class UserInterface {
 
         Taco taco = new Taco(size, shell);
 
-        addToppings(taco, "Meat:",
-                new String[]{"carne asada", "al pastor", "carnitas", "pollo", "chorizo", "pescado"},
-                "meat");
-        addToppings(taco, "Cheese:",
-                new String[]{"queso fresco", "oaxaca", "cotija", "cheddar"},
-                "cheese");
-        addToppings(taco, "Other toppings:",
-                new String[]{"lettuce", "cilantro", "onions", "tomatoes", "jalapenos",
-                        "radishes", "pico de gallo", "guacamole", "corn"},
-                "regular");
-        addToppings(taco, "Select sauces:",
-                new String[]{"salsa verde", "salsa roja", "chipotle", "habanero", "extra hot"},
-                "regular");
-        addToppings(taco, "Sides:",
-                new String[]{"lime wedges", "crema"},
-                "regular");
+        addToppings(taco, "Meat:", MEATS, "meat");
+        addToppings(taco, "Cheese:", CHEESES, "cheese");
+        addToppings(taco, "Other toppings:", TOPPINGS, "regular");
+        addToppings(taco, "Select sauces:", SAUCES, "regular");
+        addToppings(taco, "Sides:", SIDES, "regular");
 
         boolean covered = askYesNo("Would you like it covered in salsa and queso? (y/n): ");
         taco.setCovered(covered);
 
         order.addItem(taco);
         System.out.println("\nTaco added!");
+    }
+
+    // ===== ADD SIGNATURE TACO (bonus) =====
+    private void addSignatureTaco() {
+        String pick = pickOne("Choose a signature:",
+                new String[]{"Street Tacos", "Super Burrito"});
+
+        Taco taco;
+        if (pick.equals("Street Tacos")) {
+            taco = new StreetTacos();
+        } else {
+            taco = new SuperBurrito();
+        }
+
+        customizeTaco(taco);
+
+        order.addItem(taco);
+        System.out.println("\n" + pick + " added!");
+    }
+
+    // lets the customer change a signature taco before adding it
+    private void customizeTaco(Taco taco) {
+        while (true) {
+            System.out.println("\n----- Your Signature -----");
+            System.out.print(taco.getDescription());
+            System.out.println("\n1) Remove a topping");
+            System.out.println("2) Add toppings");
+            System.out.println("3) Change covered (now: " + (taco.isCovered() ? "yes" : "no") + ")");
+            System.out.println("0) Done, add it to my order");
+
+            int choice = askInt("Choose an option: ");
+
+            switch (choice) {
+                case 1:
+                    removeTopping(taco);
+                    break;
+                case 2:
+                    addMoreToppings(taco);
+                    break;
+                case 3:
+                    taco.setCovered(!taco.isCovered());
+                    break;
+                case 0:
+                    return;
+                default:
+                    System.out.println("Invalid choice, try again.");
+            }
+        }
+    }
+
+    private void removeTopping(Taco taco) {
+        if (taco.getToppings().isEmpty()) {
+            System.out.println("No toppings to remove.");
+            return;
+        }
+        System.out.println("\nWhich topping do you want to remove? (0 = cancel)");
+        for (int i = 0; i < taco.getToppings().size(); i++) {
+            System.out.println((i + 1) + ") " + taco.getToppings().get(i));
+        }
+        int choice = askInt("Choose: ");
+        if (choice == 0) {
+            return;
+        }
+        if (choice < 1 || choice > taco.getToppings().size()) {
+            System.out.println("Invalid choice.");
+            return;
+        }
+        Topping removed = taco.removeTopping(choice - 1);
+        System.out.println(removed.getName() + " removed.");
+    }
+
+    private void addMoreToppings(Taco taco) {
+        String kind = pickOne("What kind of topping?",
+                new String[]{"Meat", "Cheese", "Other toppings", "Sauces", "Sides"});
+
+        switch (kind) {
+            case "Meat":
+                addToppings(taco, "Meat:", MEATS, "meat");
+                break;
+            case "Cheese":
+                addToppings(taco, "Cheese:", CHEESES, "cheese");
+                break;
+            case "Other toppings":
+                addToppings(taco, "Other toppings:", TOPPINGS, "regular");
+                break;
+            case "Sauces":
+                addToppings(taco, "Select sauces:", SAUCES, "regular");
+                break;
+            case "Sides":
+                addToppings(taco, "Sides:", SIDES, "regular");
+                break;
+        }
     }
 
     // lets the user add as many toppings from one list as they want
