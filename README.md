@@ -25,6 +25,7 @@ Built as Capstone 2 for the Year Up Java Developer program using Object-Oriented
 - **Empty orders are blocked**: an order with no tacos must include a drink or chips
 - **Receipts** are saved to the `receipts/` folder, named by date and time (`yyyyMMdd-HHmmss.txt`)
 - **Input validation**: typing letters or invalid numbers asks again instead of crashing
+- ⭐ **Bonus: Signature Tacos**: order a ready-made **Street Tacos** or **Super Burrito**, then remove or add toppings before adding it to the order
 
 ---
 
@@ -41,18 +42,16 @@ Built as Capstone 2 for the Year Up Java Developer program using Object-Oriented
 
 ---
 
-
 ## Class Diagram
+
 <img width="100%" alt="class-diagram" src="https://github.com/user-attachments/assets/6bc9a647-0cce-452d-af7b-34b69f378194" />
-
-
-
 
 ### OOP Concepts Used
 
 - **Interface (`OrderItem`):** Taco, Drink and ChipsAndSalsa all promise to have a price and a description
 - **Polymorphism:** `Order` keeps one list of `OrderItem` and totals it without knowing what each item is
 - **Abstract class + inheritance (`Topping`):** Meat, Cheese and RegularTopping share a name and an "extra" flag, and each one defines its own price rule
+- **Inheritance (`StreetTacos`, `SuperBurrito`):** each signature taco `extends Taco` and starts with its own toppings
 - **Composition:** a Taco *has* a list of Toppings, and an Order *has* a list of OrderItems
 - **Encapsulation:** all fields are `private`, with getters only where needed
 - **Separation of concerns:** models hold data and prices, `UserInterface` handles screens, and `ReceiptWriter` handles files
@@ -74,6 +73,33 @@ Built as Capstone 2 for the Year Up Java Developer program using Object-Oriented
 |---|---|---|---|
 | Drinks | $2.00 | $2.50 | $3.00 |
 | Chips & Salsa | $1.50 | | |
+
+---
+
+## ⭐ Bonus: Signature Tacos
+
+| Signature | Size / Shell | Toppings |
+|---|---|---|
+| **Street Tacos** | 3-Taco, corn | carne asada, onions, cilantro, salsa verde, lime wedges |
+| **Super Burrito** | Burrito, flour | carnitas, cheddar, pico de gallo, lettuce, tomatoes, covered |
+
+Each signature is a class that `extends Taco`. Its constructor calls `super(size, shell)`
+and adds its own toppings, so all the pricing logic is reused from `Taco`:
+
+```java
+public class StreetTacos extends Taco {
+    public StreetTacos() {
+        super("3-Taco", "corn");
+        addTopping(new Meat("carne asada", false));
+        addTopping(new RegularTopping("onions", false));
+        addTopping(new RegularTopping("cilantro", false));
+        addTopping(new RegularTopping("salsa verde", false));
+        addTopping(new RegularTopping("lime wedges", false));
+    }
+}
+```
+
+Before adding it to the order, the customer can **remove toppings**, **add more**, or change **covered**.
 
 ---
 
